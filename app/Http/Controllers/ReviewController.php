@@ -9,13 +9,17 @@ use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
 {
+    public function index()
+    {
+        $reviews = Review::with('user', 'product')->latest()->get();
+        return view('reviews.index_admin', compact('reviews'));
+    }
+
     // Menampilkan Form Review
     public function create($product_id)
     {
         $product = Product::findOrFail($product_id);
 
-        // Cek apakah user sudah pernah review produk ini (TANPA order_id)
-        // Artinya: Satu user hanya bisa review 1x per produk seumur hidup
         $existingReview = Review::where('user_id', Auth::id())
                                 ->where('product_id', $product_id)
                                 ->first();
@@ -35,7 +39,6 @@ class ReviewController extends Controller
             'rating' => 'required|integer|min:1|max:5',
             'komentar' => 'required|string|min:5',
             'product_id' => 'required|exists:products,id',
-            // 'order_id' dihapus dari validasi
         ]);
 
         // Cek lagi untuk keamanan ganda sebelum simpan
@@ -50,11 +53,60 @@ class ReviewController extends Controller
         Review::create([
             'user_id' => Auth::id(),
             'product_id' => $request->product_id,
-            // 'order_id' dihapus dari create
             'rating' => $request->rating,
             'komentar' => $request->komentar
         ]);
 
         return redirect()->route('orders.index')->with('success', 'Terima kasih atas ulasan Anda!');
-    }
-}
+        }
+    
+            // ===================================
+            // [BARU]: READ (Untuk Edit Form) & Security Check
+            // ===================================
+            public function edit($product_id)
+            {
+                $review = Review::where('product_id', $product_id)
+                                ->where('user_id', Auth::id())
+                                ->firstOrFail();
+
+                return view('reviews.edit', compact('review'));
+            }
+            
+            // ===================================
+            // [BARU]: UPDATE
+            // ===================================
+            public function update(Request $request, $product_id)
+            {
+                $review = Review::where('product_id', $product_id)
+                                ->where('user_id', Auth::id())
+                                ->firstOrFail();
+
+                $request->validate([
+                    'rating' => 'required|integer|min:1|max:5',
+                    'komentar' => 'required|string|min:5',
+                ]);
+
+                $review->update([
+                    'rating' => $request->rating,
+                    'komentar' => $request->komentar
+                ]);
+
+                return redirect()->route('orders.index')->with('success', 'Ulasan berhasil diperbarui!');
+            }
+            
+            // ===================================
+            // [BARU]: DELETE
+            // ===================================
+            public function destroy($product_id)
+            {
+                $review = Review::where('user_id', Auth::id())
+                                ->where('product_id', $product_id)
+                                ->firstOrFail();
+
+                
+                $review->delete();
+
+                return redirect()->route('orders.index')->with('success', 'Ulasan berhasil dihapus.');
+            }
+        }
+    

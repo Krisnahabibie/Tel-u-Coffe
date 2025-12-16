@@ -11,15 +11,12 @@ class Admin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!Auth::check()) {
-            return redirect('/login');
-        }
-
         // Ambil peran user dan ubah ke huruf kecil untuk perbandingan yang konsisten
-        $userRole = strtolower(Auth::user()->role); // PENTING: Mengatasi masalah case
+        // Menggunakan operator null coalescing (?? '') untuk keamanan
+        $role = strtolower(Auth::user()->role ?? ''); 
         
         // IZINKAN jika role adalah 'admin' ATAU 'manager'
-        if ($userRole === 'admin' || $userRole === 'manager') {
+         if (Auth::check() && ($role === 'admin' || $role === 'manager')) {
             return $next($request);
         }
 

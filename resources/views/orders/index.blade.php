@@ -27,21 +27,25 @@
                 @if($order->status == 'completed')
                 @php
                     // Cek apakah user sudah pernah review produk ini (TANPA cek order_id)
-                $alreadyReviewed = \App\Models\Review::where('user_id', Auth::id())
+                $existingReview = \App\Models\Review::where('user_id', Auth::id())
                         ->where('product_id', $item->product_id)
-                        ->exists();
+                        ->first();
                 @endphp
 
-                @if(!$alreadyReviewed)
-                    {{-- Kita hapus parameter order_id dari link agar tidak error di controller nanti --}}
+                @if($order->status == 'completed')
+                @if (!$existingReview)
+                    {{-- KONDISI 1: Belum diulas, tampilkan tombol Create --}}
                     <a href="{{ route('reviews.create', ['product_id' => $item->product_id]) }}" 
                     class="btn btn-sm btn-warning">
-                        <i class="bi bi-star-fill"></i> Tulis Ulasan
+                        <i class="bi bi-star-fill me-1"></i> Tulis Ulasan
                     </a>
                 @else
-                    <span class="badge bg-light text-success border">
-                        <i class="bi bi-check"></i> Sudah Diulas
-                    </span>
+                    {{-- KONDISI 2: Sudah diulas, tampilkan tombol EDIT --}}
+                    <a href="{{ route('reviews.edit', $existingReview->id) }}" 
+                    class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-pencil-square me-1"></i> Edit Ulasan
+                    </a>
+                @endif
                 @endif
             @endif
             </div>

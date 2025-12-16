@@ -56,9 +56,12 @@ Route::middleware(['auth'])->group(function () {
     
     
     // === REVIEW ===
-    Route::get('/reviews/create/{product_id}', [ReviewController::class, 'create'])->name('reviews.create');
+    Route::get('/reviews/create/{id}', [ReviewController::class, 'create'])->name('reviews.create');
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
-    
+
+    Route::get('/reviews/{id}/edit', [ReviewController::class, 'edit'])->name('reviews.edit'); // Update View
+    Route::put('/reviews/{id}', [ReviewController::class, 'update'])->name('reviews.update'); // Update Logic
+    Route::delete('/reviews/{id}', [ReviewController::class, 'destroy'])->name('reviews.destroy'); // Delete Logic
 });
 
 /*
@@ -95,6 +98,8 @@ Route::middleware(['auth', 'Admin'])->group(function () {
     Route::delete('/reservasi/{id}', [ReservationController::class, 'destroy'])->name('reservasi.destroy');
 });
 
+    //reviews customer
+    Route::get('/reviews/admin', [ReviewController::class, 'index'])->name('reviews.index_admin');
 /*
 |--------------------------------------------------------------------------
 | ROUTE KHUSUS MANAGER (Kelola Staff)
@@ -102,7 +107,7 @@ Route::middleware(['auth', 'Admin'])->group(function () {
 */
 Route::middleware(['auth', 'IsManager'])->group(function () {
 
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+   // Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
     Route::get('/staff/create', [StaffController::class, 'create'])->name('staff.create');
