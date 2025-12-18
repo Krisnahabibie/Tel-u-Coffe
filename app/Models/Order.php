@@ -16,10 +16,21 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function product()
+{
+    // Jika tabel order menyimpan id keranjang atau sebaliknya
+    return $this->belongsTo(Product::class, 'product_id'); 
+}
+
     // Relasi: Order punya banyak item
     // Pastikan kamu juga membuat model OrderItem.php!
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function review() {
+    return $this->hasOne(Review::class);
+}
+
 }

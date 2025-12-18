@@ -16,7 +16,7 @@
         </div>
         <div class="card-body">
             @foreach($order->orderItems as $item)
-            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+            <div class="d-flex justify-content-between align-it">
                 <div>
                     <h6 class="mb-0">{{ $item->product->nama_produk }}</h6>
                     <small class="text-muted">{{ $item->quantity }} x Rp {{ number_format($item->price_at_purchase) }}</small>

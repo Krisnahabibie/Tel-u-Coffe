@@ -120,11 +120,12 @@ class OrderController extends Controller
     
     // Jika User Biasa (Customer), ambil order dia saja
     else {
-        $orders = Order::with(['orderItems.product'])
-                        ->where('user_id', $user->id)
-                        ->latest()
-                        ->paginate(5);
-        
+        $orders = Order::with(['product.reviews' => function($query) {
+        $query->where('user_id', Auth::id()); // Hanya ambil review milik user ini
+        }])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->paginate(10);
         // KITA ARAHKAN KE SINI (File yang akan kita buat)
         return view('orders.index', compact('orders')); 
         }
